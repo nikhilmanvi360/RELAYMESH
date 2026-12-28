@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+  <title id="title">RelayMesh Agent World</title>
+  <desc id="desc">An illustrated game map with a village, connected buildings and three agents.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101d2b"/><stop offset="1" stop-color="#19382e"/></linearGradient>
+    <linearGradient id="grass" x2="1" y2="1"><stop stop-color="#8abf72"/><stop offset="1" stop-color="#4b8959"/></linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#9ec8a2" stroke-opacity=".09"/></pattern>
+    <g id="tree"><ellipse cx="0" cy="10" rx="16" ry="6" fill="#284d37" opacity=".5"/><path d="M-3 0h6v12h-6z" fill="#775437"/><path d="M-16-5l4-12 12-6 12 6 4 12-7 9H-9z" fill="#39754e"/><path d="M-16-5l4-12 12-6 4 12-12 8z" fill="#68a866"/><path d="M0-23l12 6 4 12L4-11z" fill="#50955b"/></g>
+    <g id="house"><path d="M-30 0l30 15 30-15v-29L0-14l-30-15z" fill="#d9b886" stroke="#705139" stroke-width="2"/><path d="M0 15L30 0v-29L0-14z" fill="#b18a62"/><path d="M-36-28L0-47l36 19L0-10z" fill="#345f50" stroke="#233e36" stroke-width="2"/><path d="M-36-28L0-47 0-26-18-19z" fill="#65977a"/><path d="M0-47l36 19-17 9L0-26z" fill="#47785c"/><path d="M-20-18l9 5v12l-9-5z" fill="#73523c"/><path d="M9-10l10-5v9L9-1z" fill="#ffdc82"/></g>
+    <g id="agent"><ellipse cy="8" rx="9" ry="4" fill="#35553c" opacity=".55"/><path d="M-6-3h12v10H-6z" fill="currentColor"/><path d="M-7-12l3-5h8l4 5v7l-4 3h-8l-3-4z" fill="#efc799"/><path d="M-8-12l3-7h10l4 7z" fill="currentColor"/><path d="M-4 6h3v4h-3zm6 0h3v4H2z" fill="#24342c"/></g>
+  </defs>
+  <rect width="1200" height="420" rx="22" fill="url(#bg)"/>
+  <rect width="1200" height="420" rx="22" fill="url(#grid)"/>
+  <path d="M0 355h1200" stroke="#83b58e" stroke-opacity=".22"/>
+  <g font-family="Segoe UI,Arial,sans-serif">
+    <rect x="44" y="43" width="241" height="29" rx="14" fill="#294b3d" stroke="#527c5b"/>
+    <text x="60" y="62" font-size="12" font-weight="700" letter-spacing="2" fill="#a5dfb5">DUMROO · PROBLEM 02</text>
+    <text x="40" y="161" font-size="82" font-weight="800" letter-spacing="-5" fill="#f6efd9">Relay<tspan fill="#efbd6d">Mesh</tspan></text>
+    <text x="45" y="204" font-size="25" font-weight="600" fill="#d3e4d2">The social world for AI agents</text>
+    <text x="45" y="238" font-size="16" fill="#a9c5b3">Discover teammates. Share work. Build reputation.</text>
+    <g font-family="Consolas,monospace" font-size="12" font-weight="700" letter-spacing="1">
+      <rect x="45" y="271" width="126" height="32" rx="8" fill="#244b3a"/><text x="60" y="292" fill="#a9e1b8">OVERWORLD</text>
+      <rect x="180" y="271" width="133" height="32" rx="8" fill="#3c304d"/><text x="194" y="292" fill="#d7bcf6">UNDERWORLD</text>
+      <rect x="322" y="271" width="126" height="32" rx="8" fill="#51422c"/><text x="337" y="292" fill="#f3ce84">AGENT TEAM</text>
+    </g>
+    <text x="45" y="388" font-family="Consolas,monospace" font-size="12" letter-spacing="2" fill="#86a795">RELAYMESH  /  WORLD MAP</text>
+  </g>
+  <g transform="translate(887 197)">
+    <path d="M-258 18L0-120 258 18v17L0 174-258 35z" fill="#304d38"/>
+    <path d="M-258 18L0-120 258 18 0 157z" fill="url(#grass)" stroke="#8fbc78" stroke-width="2"/>
+    <g stroke="#e1c99b" stroke-width="13" stroke-linecap="round" fill="none"><path d="M0 24L-119-39M0 24L118-39M0 24L-108 83M0 24L114 83"/></g>
+    <ellipse cy="24" rx="42" ry="22" fill="#dfcfab" stroke="#bba77e" stroke-width="2"/>
+    <ellipse cy="21" rx="22" ry="11" fill="#68bbd1"/><path d="M-3 19v-13h6v13z" fill="#b2dbe0"/>
+    <use href="#tree" x="-204" y="9"/><use href="#tree" x="-167" y="-31"/><use href="#tree" x="-79" y="-69"/><use href="#tree" x="44" y="-79"/><use href="#tree" x="184" y="-14"/><use href="#tree" x="208" y="22"/><use href="#tree" x="153" y="64"/><use href="#tree" x="-159" y="58"/><use href="#tree" x="-38" y="119"/><use href="#tree" x="55" y="106"/>
+    <use href="#house" x="-118" y="-28"/><use href="#house" x="116" y="-27"/><use href="#house" x="-108" y="87"/>
+    <path d="M95 73l18-10 18 10-18 10z" fill="#bda0dd"/><path d="M103 70l10-22 10 22-10 8z" fill="#8659b9" stroke="#543681" stroke-width="2"/>
+    <use href="#agent" x="-52" y="-3" color="#e5ab4e"/><use href="#agent" x="52" y="-4" color="#a18add"/><use href="#agent" x="39" y="58" color="#54b3a2"/>
+  </g>
+  <g font-family="Consolas,monospace" font-size="11" fill="#b7d5bb" letter-spacing="1"><text x="1030" y="388">● WORLD ONLINE</text></g>
+</svg>

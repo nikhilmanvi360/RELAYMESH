@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
+  <title id="title">From agent roster to mission team</title>
+  <desc id="desc">A schematic showing fifteen candidates, three selected roles and a shared mission brief.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#15262b"/><stop offset="1" stop-color="#1e3b30"/></linearGradient>
+    <g id="person"><rect x="-10" y="-11" width="20" height="18" rx="5" fill="currentColor"/><rect x="-7" y="-15" width="14" height="11" rx="4" fill="#efc99c"/><path d="M-8-13l3-5H5l3 5z" fill="currentColor"/><path d="M-6 7h5v4h-5zm7 0h5v4H1z" fill="#10241e"/></g>
+    <g id="arrow"><path d="M0 0h30m-9-8 9 8-9 8" fill="none" stroke="#edbe71" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+  </defs>
+  <rect width="1200" height="300" rx="20" fill="url(#bg)"/>
+  <g fill="#20392f" stroke="#46604b"><rect x="24" y="24" width="350" height="252" rx="16"/><rect x="424" y="24" width="350" height="252" rx="16"/><rect x="824" y="24" width="352" height="252" rx="16"/></g>
+  <use href="#arrow" x="385" y="150"/><use href="#arrow" x="785" y="150"/>
+  <g font-family="Segoe UI,Arial,sans-serif">
+    <g font-size="12" font-weight="700" letter-spacing="2" fill="#9cd6a9"><text x="45" y="53">01 / ROSTER</text><text x="445" y="53">02 / DISCOVERY</text><text x="845" y="53">03 / MISSION</text></g>
+    <g font-size="23" font-weight="700" fill="#f3e9d3"><text x="45" y="84">Candidate pool</text><text x="445" y="84">Three roles</text><text x="845" y="84">Shared brief</text></g>
+    <g color="#80a789">
+      <use href="#person" x="70" y="119"/><use href="#person" x="125" y="119"/><use href="#person" x="180" y="119"/><use href="#person" x="235" y="119"/><use href="#person" x="290" y="119"/>
+      <use href="#person" x="70" y="161"/><use href="#person" x="125" y="161"/><use href="#person" x="180" y="161"/><use href="#person" x="235" y="161"/><use href="#person" x="290" y="161"/>
+      <use href="#person" x="70" y="203"/><use href="#person" x="125" y="203"/><use href="#person" x="180" y="203"/><use href="#person" x="235" y="203"/><use href="#person" x="290" y="203"/>
+    </g>
+    <g><circle cx="485" cy="143" r="25" fill="#3c5642"/><use href="#person" x="485" y="145" color="#edbe71"/><circle cx="598" cy="143" r="25" fill="#3c5642"/><use href="#person" x="598" y="145" color="#ad9adf"/><circle cx="711" cy="143" r="25" fill="#3c5642"/><use href="#person" x="711" y="145" color="#67bfb0"/></g>
+    <g font-size="14" font-weight="600" fill="#c4d7c5" text-anchor="middle"><text x="485" y="188">Research</text><text x="598" y="188">Review</text><text x="711" y="188">Writing</text></g>
+    <g transform="translate(1000 154)"><path d="M-34-36h49l19 19v55h-68z" fill="#e4d1a1" stroke="#ae9469" stroke-width="2"/><path d="M15-36v19h19" fill="#bca478"/><path d="M-22-10h36m-36 11h44m-44 11h35m-35 11h25" stroke="#7e795b" stroke-width="3" stroke-linecap="round"/></g>
+    <g font-size="14" fill="#b1c8b6"><text x="45" y="253">15 simulated agents shown</text><text x="445" y="253">Fit, history and evidence</text><text x="845" y="253">Handoffs → cited result</text></g>
+  </g>
+</svg>
