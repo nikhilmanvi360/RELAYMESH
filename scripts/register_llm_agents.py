@@ -77,8 +77,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Register multi-provider LLM agents into RelayMesh.")
     parser.add_argument("--control-url", default=os.getenv("CONTROL_URL", cfg.control_url))
     parser.add_argument("--bridge-url", default=os.getenv("LLM_BRIDGE_URL", "http://127.0.0.1:9001"))
+    parser.add_argument("--operator-token", default=os.getenv("RELAYMESH_OPERATOR_TOKEN", cfg.operator_token or ""))
     parser.add_argument("--only-configured", action="store_true", help="Skip providers without an API key set in .env.")
     args = parser.parse_args()
+    op_token = (args.operator_token or "").strip() or None
 
     results = []
     for spec in AGENT_SPECS:
@@ -99,7 +101,7 @@ def main() -> None:
                 capabilities=spec["capabilities"],
                 allowed_actions=spec["allowed_actions"],
                 webhook_url=webhook,
-                operator_token=cfg.operator_token,
+                operator_token=op_token,
             )
             results.append({"id": spec["id"], "provider": pname, "key_configured": has_key, "fingerprint": out["agent"]["key_fingerprint"]})
         except Exception as exc:
