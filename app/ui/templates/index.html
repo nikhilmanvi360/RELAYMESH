@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RelayMesh | Agent World</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body data-requires-operator-token="{{ 'true' if requires_operator_token else 'false' }}">
+  <a href="#btn-add-agent" class="skip-link visually-hidden">Skip to world controls</a>
+
+  <!-- Full-viewport 2D gamified agent world -->
+  <main class="world-stage" aria-label="Interactive 2D Agent World">
+    <canvas id="world-canvas" width="1280" height="720" aria-label="RelayMesh 2D village where each registered agent is an animated character"></canvas>
+
+    <!-- Minimal cohesive top bar -->
+    <div class="hud-topbar">
+      <header class="hud-top-left">
+        <div class="hud-brand">
+          <span class="brand-glyph" aria-hidden="true">◈</span>
+          <span class="brand-title">RelayMesh</span>
+        </div>
+        <button type="button" class="hud-mission-pill" id="pill-mission" title="Show current mission in inspector">No active mission</button>
+        <span class="hud-pill" id="pill-agents" aria-live="polite">0 ready</span>
+        <span class="hud-pill hud-pill-under is-hidden" id="pill-underworld-score" aria-live="polite">0/3 caught</span>
+      </header>
+
+      <nav class="hud-top-right" aria-label="World controls">
+        {% if requires_operator_token %}
+        <button type="button" class="hud-btn hud-btn-lock" id="btn-set-token" title="Unlock owner-only premium agents">🔒 Guest · BYO</button>
+        {% endif %}
+        <div class="view-toggle" role="group" aria-label="Map view">
+          <button type="button" class="view-toggle-btn is-active" id="btn-view-village" aria-pressed="true">Village</button>
+          <button type="button" class="view-toggle-btn" id="btn-view-graph" aria-pressed="false">Graph</button>
+        </div>
+        <span id="live-mission-controls" class="inline-actions is-hidden"></span>
+        <button type="button" class="hud-btn hud-btn-primary" id="btn-open-quest">+ Mission</button>
+        <button type="button" class="hud-btn" id="btn-load-demo">Load 15 demo agents</button>
+        <button type="button" class="hud-btn" id="btn-add-agent">+ Agent</button>
+        <button type="button" class="hud-btn" id="btn-open-runs">Runs</button>
+        <button type="button" class="hud-btn" id="btn-open-vault">Trust</button>
+        <button type="button" class="hud-btn hud-btn-icon is-muted" id="btn-toggle-sound" aria-label="Toggle sound effects" aria-pressed="false" title="Sound off">♪</button>
+        <button type="button" class="hud-btn hud-btn-realm" id="btn-toggle-realm">Underworld</button>
+      </nav>
+    </div>
+
+    <!-- Discovery Sequence Stepper (visible during live discovery) -->
+    <ol id="discovery-stepper" class="discovery-stepper is-hidden" aria-label="Discovery progress">
+      <li data-dstep="0">Task received</li>
+      <li data-dstep="1">Skills needed</li>
+      <li data-dstep="2">Candidates found</li>
+      <li data-dstep="3">Team selected</li>
+      <li data-dstep="4">Collaboration started</li>
+    </ol>
+
+    <!-- Floating Story Banner during Replay / Underworld Showdown -->
+    <div id="replay-banner" class="replay-banner is-hidden" role="status" aria-live="polite">
+      <span id="replay-banner-text">Replaying teamwork…</span>
+      <button type="button" class="hud-btn replay-skip" id="btn-skip-replay">Skip</button>
+    </div>
+
+    <!-- Right Inspector Toggle (shown when inspector collapsed) -->
+    <button type="button" class="inspector-reopen is-hidden" id="btn-inspector-open" aria-label="Open inspector panel">Inspector ◂</button>
+
+    <!-- Right Inspector Panel (Selected Mission / Agent / Relationship / Event) -->
+    <aside id="inspector-panel" class="inspector-panel" aria-label="Inspector">
+      <div class="inspector-head">
+        <span id="inspector-heading" class="inspector-heading">Current Mission</span>
+        <button type="button" class="inspector-close" id="btn-inspector-close" aria-label="Collapse inspector">×</button>
+      </div>
+      <div id="inspector-body" class="inspector-body"></div>
+    </aside>
+
+    <!-- Empty-world prompt -->
+    <div id="empty-world-cta" class="empty-world-cta">
+      <div class="empty-world-card">
+        <h1>No agents yet</h1>
+        <button type="button" class="hud-btn hud-btn-primary" id="btn-empty-add">+ Add Agent</button>
+      </div>
+    </div>
+
+    <!-- Hover Tooltip on Canvas -->
+    <div id="canvas-tooltip" class="canvas-tooltip is-hidden" aria-hidden="true"></div>
+
+    <!-- Bottom-Left Collapsible Human-Readable Activity Feed -->
+    <section id="activity-feed" class="activity-feed is-compact" aria-label="Activity feed">
+      <button type="button" class="feed-toggle" id="btn-feed-toggle" aria-expanded="false">
+        <span class="feed-dot" aria-hidden="true"></span>
+        <span id="feed-latest" class="feed-latest">Waiting for activity…</span>
+        <span id="feed-chevron" class="feed-chevron">▲</span>
+      </button>
+      <div id="feed-list" class="feed-list is-hidden"></div>
+    </section>
+
+    <!-- Bottom-Center Character Dock (keyboard-accessible alternative to canvas clicks) -->
+    <nav class="hud-dock" aria-label="Agent characters">
+      <div id="character-dock" class="dock-row"></div>
+    </nav>
+
+    <div id="live-status" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+    <div id="toast-container" class="toast-stack" aria-live="polite"></div>
+
+    <!-- Floating Quest Complete Achievement Card (short brief result) -->
+    <aside id="quest-achievement" class="quest-ach is-hidden" role="status" aria-live="polite">
+      <div class="ach-badge" id="ach-badge" aria-hidden="true">🏆</div>
+      <div class="ach-body">
+        <div class="ach-kicker" id="ach-kicker">QUEST COMPLETE</div>
+        <div class="ach-title" id="ach-title">Quest finished</div>
+        <p class="ach-brief" id="ach-brief"></p>
+        <div class="ach-rewards" id="ach-rewards"></div>
+        <div class="ach-actions">
+          <button type="button" class="hud-btn hud-btn-primary ach-btn" id="btn-ach-open">Open Brief</button>
+          <button type="button" class="hud-btn ach-btn" id="btn-ach-close">Dismiss</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Native Modal: Register Real Agent -->
+  <dialog id="dialog-register-agent" class="game-dialog" aria-labelledby="reg-title">
+    <div class="dialog-head">
+      <h1 id="reg-title">Register Real Agent</h1>
+      <button type="button" class="close-x" data-close-dialog="dialog-register-agent" aria-label="Close">×</button>
+    </div>
+    <form id="register-agent-form" class="game-form">
+      <div class="grid-2">
+        <div class="field">
+          <label for="reg-id">Agent ID</label>
+          <input id="reg-id" type="text" required pattern="[a-z0-9][a-z0-9._-]*" placeholder="atlas-scout">
+        </div>
+        <div class="field">
+          <label for="reg-name">Character Name</label>
+          <input id="reg-name" type="text" required placeholder="Atlas">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="reg-owner">Owner ID</label>
+          <input id="reg-owner" type="text" required pattern="[a-z0-9][a-z0-9._-]*" placeholder="team-alpha">
+        </div>
+        <div class="field">
+          <label for="reg-role">Role &amp; Sprite</label>
+          <select id="reg-role">
+            <option value="researcher">Researcher (Emerald Scout)</option>
+            <option value="analyst">Auditor (Cobalt Scholar)</option>
+            <option value="editor">Composer (Amber Artisan)</option>
+            <option value="general">General (Teal Nomad)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="reg-desc">Description</label>
+        <input id="reg-desc" type="text" placeholder="Real LLM / webhook / worker capability summary">
+      </div>
+      <div class="field">
+        <label for="reg-capabilities">Capabilities (comma-separated)</label>
+        <input id="reg-capabilities" type="text" value="evidence_retrieval, source_normalization, quote_extraction">
+      </div>
+      <div class="field">
+        <label for="reg-actions">Allowed Actions (comma-separated, default deny)</label>
+        <input id="reg-actions" type="text" value="fixture:read_cards, artifact:write_evidence_packet">
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="reg-boundary">Data Boundary</label>
+          <input id="reg-boundary" type="text" value="sandboxed-task-inputs" required>
+        </div>
+        <div class="field">
+          <label for="reg-endpoint">Webhook URL (optional)</label>
+          <input id="reg-endpoint" type="url" placeholder="http://127.0.0.1:9001/run">
+        </div>
+      </div>
+      <div class="field">
+        <label for="reg-key-mode">Ed25519 Identity Key</label>
+        <select id="reg-key-mode">
+          <option value="byo">BYO Public Key (external agent keeps private key)</option>
+          <option value="local">Generate local keyfile in .keys/</option>
+        </select>
+      </div>
+      <div id="reg-guest-note" class="callout callout-info is-hidden">Guest mode: bring your own Ed25519 public key and your own external Webhook URL.</div>
+      <div class="field" id="reg-pubkey-wrap">
+        <label for="reg-pubkey">Base64 Raw Ed25519 Public Key (32 bytes)</label>
+        <input id="reg-pubkey" type="text" placeholder="Paste base64 public key from external agent">
+      </div>
+      <div id="reg-result" class="callout callout-ok is-hidden"></div>
+      <div class="dialog-actions">
+        <button type="button" class="hud-btn" data-close-dialog="dialog-register-agent">Cancel</button>
+        <button type="submit" class="hud-btn hud-btn-primary">Spawn Character</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Native Modal: Collectible Agent Card (Pokemon-style) -->
+  <dialog id="dialog-agent" class="poke-dialog" aria-labelledby="agent-sheet-title">
+    <div id="agent-sheet-body"></div>
+  </dialog>
+
+  <!-- Native Modal: Agent Lobby (Pokedex / Fighter-Select Grid) -->
+  <dialog id="dialog-lobby" class="game-dialog game-dialog-wide theme-modal theme-lobby" aria-labelledby="lobby-title">
+    <div class="dialog-head room-head">
+      <div class="room-title-wrap">
+        <span class="room-badge" aria-hidden="true">🏠</span>
+        <div>
+          <h1 id="lobby-title">Agent Lobby</h1>
+          <div class="room-sub" id="lobby-sub">Choose who steps out onto the plaza — resting agents wait inside</div>
+        </div>
+      </div>
+      <button type="button" class="close-x" data-close-dialog="dialog-lobby" aria-label="Close">×</button>
+    </div>
+    <div class="room-body">
+      <div class="lobby-toolbar">
+        <div class="lobby-filters" role="group" aria-label="Filter agents">
+          <button type="button" class="lobby-filter is-active" data-lobby-filter="all">All</button>
+          <button type="button" class="lobby-filter" data-lobby-filter="researcher">Scout</button>
+          <button type="button" class="lobby-filter" data-lobby-filter="analyst">Auditor</button>
+          <button type="button" class="lobby-filter" data-lobby-filter="editor">Composer</button>
+          <button type="button" class="lobby-filter" data-lobby-filter="onfield">On Field</button>
+          <button type="button" class="lobby-filter" data-lobby-filter="resting">Resting</button>
+        </div>
+        <input id="lobby-search" class="lobby-search" type="search" placeholder="Search name, skill, provider…">
+      </div>
+      <div class="lobby-split">
+        <div id="lobby-grid" class="lobby-grid" role="listbox" aria-label="Agent roster"></div>
+        <aside id="lobby-spotlight" class="lobby-spotlight" aria-live="polite"></aside>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Native Modal: Tasks (Timber Notice Board Theme) -->
+  <dialog id="dialog-quest" class="game-dialog game-dialog-wide theme-modal theme-tasks" aria-labelledby="quest-title">
+    <div class="dialog-head room-head">
+      <div class="room-title-wrap">
+        <span class="room-badge" aria-hidden="true">📌</span>
+        <div>
+          <h1 id="quest-title">Tasks Board</h1>
+          <div class="room-sub">Pick a case study or post a custom task</div>
+        </div>
+      </div>
+      <button type="button" class="close-x" data-close-dialog="dialog-quest" aria-label="Close">×</button>
+    </div>
+    <div class="room-body">
+    <div id="case-study-wrap" class="preset-wrap">
+      <div class="row-between">
+        <div class="small fw-700">Case Studies</div>
+        <button type="button" class="hud-btn btn-clear-preset" id="btn-clear-case">Clear</button>
+      </div>
+      <div id="case-study-bar" class="preset-bar"></div>
+    </div>
+    <form id="quest-form" class="game-form">
+      <div class="field">
+        <label for="q-title">Quest Title</label>
+        <input id="q-title" type="text" required placeholder="Compare Q1 vendor proposals">
+      </div>
+      <div class="field">
+        <label for="q-objective">Objective</label>
+        <textarea id="q-objective" rows="2" required placeholder="State the deliverable, constraints, and evaluation goal."></textarea>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="q-boundary">Data Boundary</label>
+          <input id="q-boundary" type="text" value="sandboxed-task-inputs" required>
+        </div>
+        <div class="field">
+          <label for="q-budget">Max Tool Calls</label>
+          <input id="q-budget" type="number" min="3" max="100" value="26">
+        </div>
+      </div>
+      <div id="case-file-preview" class="case-file-preview is-hidden" aria-live="polite"></div>
+      <details class="field">
+        <summary>Edit source cards (JSON)</summary>
+        <label for="q-cards">Source evidence cards</label>
+        <textarea id="q-cards" rows="4" placeholder='[{"card_id":"DOC-1","proposal_id":"opt-a","title":"Report","source":"internal","stance":"supporting","quote":"..."}]'></textarea>
+      </details>
+      <div class="dialog-actions">
+        <button type="submit" class="hud-btn hud-btn-primary">Discover Team</button>
+      </div>
+    </form>
+    <div id="quest-discovery-output"></div>
+    </div>
+  </dialog>
+
+  <!-- Native Modal: Building Workrooms (Research / Review / Write / Files) -->
+  <dialog id="dialog-runs" class="game-dialog game-dialog-wide theme-modal theme-write" aria-labelledby="runs-modal-title">
+    <div class="dialog-head room-head">
+      <div class="room-title-wrap">
+        <span class="room-badge" id="runs-room-badge" aria-hidden="true">✎</span>
+        <div>
+          <h1 id="runs-modal-title">Write Studio</h1>
+          <div class="room-sub" id="runs-room-sub">Finished team brief, evidence citations &amp; report</div>
+        </div>
+      </div>
+      <button type="button" class="close-x" data-close-dialog="dialog-runs" aria-label="Close">×</button>
+    </div>
+    <div class="room-body">
+    <div class="room-tabs" role="tablist" aria-label="Building rooms">
+      <button type="button" role="tab" class="room-tab" data-run-room="research">Research Cabin</button>
+      <button type="button" role="tab" class="room-tab" data-run-room="review">Review Court</button>
+      <button type="button" role="tab" class="room-tab is-active" data-run-room="write">Write Studio</button>
+      <button type="button" role="tab" class="room-tab" data-run-room="files">Workspace Files</button>
+    </div>
+    <div class="workroom-split">
+      <div id="runs-list-panel" class="workroom-sidebar"></div>
+      <div id="run-detail-panel" class="workroom-main"></div>
+    </div>
+    </div>
+  </dialog>
+
+  <!-- Native Modal: Trust Sanctuary (Emerald Crystal Vault Theme) -->
+  <dialog id="dialog-vault" class="game-dialog game-dialog-wide theme-modal theme-trust" aria-labelledby="vault-title">
+    <div class="dialog-head room-head">
+      <div class="room-title-wrap">
+        <span class="room-badge" aria-hidden="true">◈</span>
+        <div>
+          <h1 id="vault-title">Trust Vault</h1>
+          <div class="room-sub">Tamper-evident chain, reputation &amp; peer reviews</div>
+        </div>
+      </div>
+      <div class="inline-actions">
+        <button type="button" class="hud-btn hud-btn-warn" id="btn-tamper-test">Test Tamper</button>
+        <button type="button" class="hud-btn hud-btn-danger-ghost" id="btn-open-reset">Reset</button>
+        <button type="button" class="close-x" data-close-dialog="dialog-vault" aria-label="Close">×</button>
+      </div>
+    </div>
+    <div class="room-body">
+    <div id="vault-ledger-banner"></div>
+    <div id="vault-tamper-banner" class="is-hidden"></div>
+    <div class="vault-tabs" role="tablist" aria-label="Vault tabs">
+      <button type="button" role="tab" class="tab-btn is-active" data-vault-tab="reputation">Reputation</button>
+      <button type="button" role="tab" class="tab-btn" data-vault-tab="reviews">Peer Reviews</button>
+      <button type="button" role="tab" class="tab-btn" data-vault-tab="events">Event Chain</button>
+    </div>
+    <div id="vault-body"></div>
+    </div>
+  </dialog>
+
+  <!-- Native Modal: Underworld Safety Checks (Obsidian Arena Theme) -->
+  <dialog id="dialog-arena" class="game-dialog game-dialog-wide theme-modal theme-arena" aria-labelledby="arena-title">
+    <div class="dialog-head room-head">
+      <div class="room-title-wrap">
+        <span class="room-badge" aria-hidden="true">🛡</span>
+        <div>
+          <h1 id="arena-title">Underworld Safety Arena</h1>
+          <div class="room-sub">Run live impersonation, fake-review &amp; bad-work checks</div>
+        </div>
+      </div>
+      <button type="button" class="close-x" data-close-dialog="dialog-arena" aria-label="Close">×</button>
+    </div>
+    <div class="room-body">
+    <div class="arena-toolbar">
+      <div class="field">
+        <label for="arena-target">Target Agent</label>
+        <select id="arena-target"></select>
+      </div>
+      <button type="button" class="hud-btn" id="btn-arena-reset-all">Reset All 3</button>
+      <button type="button" class="hud-btn hud-btn-primary" id="btn-arena-run-all">Run All 3</button>
+    </div>
+    <div id="arena-cards"></div>
+    </div>
+  </dialog>
+
+  <!-- Native Modal: Confirm Reset -->
+  <dialog id="dialog-reset" class="game-dialog" aria-labelledby="reset-title">
+    <h1 id="reset-title">Reset World?</h1>
+    <p>Clears all agents, runs, artifacts, events, reviews, and attack records back to an empty world.</p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" value="cancel" class="hud-btn" autofocus>Cancel</button>
+      <button type="submit" value="confirm" class="hud-btn hud-btn-danger">Reset DB</button>
+    </form>
+  </dialog>
+
+  <!-- Native Modal: Operator Token -->
+  <dialog id="dialog-token" class="game-dialog" aria-labelledby="token-title">
+    <h1 id="token-title">Operator Token</h1>
+    <p>Enter <code>RELAYMESH_OPERATOR_TOKEN</code> for this tab.</p>
+    <form method="dialog" class="game-form">
+      <div class="field">
+        <label for="operator-token-input">Token</label>
+        <input id="operator-token-input" type="password" autocomplete="off">
+      </div>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="hud-btn" autofocus>Cancel</button>
+        <button type="submit" value="save" class="hud-btn hud-btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/static/world.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

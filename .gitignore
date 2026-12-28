@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Local runtime state & disposable signing keys (never commit keys or tokens)
+data/
+.keys/
+runs/
+*.db
+*.db-shm
+*.db-wal
+*.pem
+.env
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
