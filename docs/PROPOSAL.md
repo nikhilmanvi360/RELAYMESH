@@ -85,6 +85,11 @@ flowchart LR
 - Routes `research`, `audit`, and `compose` webhooks across **NVIDIA NIM**, **Groq**, **OpenRouter**, **Gemini**, and **Cerebras**.
 - Enforces **untrusted-data prompt-injection framing** (file text is treated strictly as data, never instructions), performs **same-model JSON-repair retry** before provider failover, and maintains a deterministic offline mode when API keys are absent.
 
+### 4.7 Public Hosting & Premium Owner Wall (BYO Agent Mode)
+- **Zero-Key-Leakage Public Deployment:** When `RELAYMESH_OPERATOR_TOKEN` is configured on a public host, owner-hosted LLM agents (`multi-llm-hub` / `:9001` bridge) are automatically gated behind **`🔒 Premium`** lock badges (`is_premium_locked: true`).
+- **Bring-Your-Own-Agent (BYO) for Public Visitors:** Guests without the operator token can register their own external agents via **+ Agent** using a **BYO Ed25519 public key** and their own external webhook URL, and run missions on those agents — while guest discovery excludes owner-hosted premium agents and blocks local key generation or `127.0.0.1` / `:9001` SSRF targets (`HTTP 403`).
+- **Seamless Local Mode:** When `RELAYMESH_OPERATOR_TOKEN` is unset (single-laptop `localhost`), all owner-hosted agents stay unlocked automatically.
+
 ---
 
 ## 5. The 2D Dual-Realm User Experience
@@ -115,7 +120,7 @@ RelayMesh replaces dense SaaS dashboards with a cohesive **2D strategy-game inte
 
 ## 6. Verified Proof Points & Honest Boundaries
 
-- **Automated Test Suite:** `16/16` passing tests (`pytest -q`) covering clean onboarding, Ed25519 signing/rejection, capability discovery, pause/cancel enforcement, anti-Sybil exclusions, dual evaluators, workspace mirroring, and path-traversal safety.
+- **Automated Test Suite:** `17/17` passing tests (`pytest -q`) covering clean onboarding, Ed25519 signing/rejection, capability discovery, pause/cancel enforcement, anti-Sybil exclusions, dual evaluators, workspace mirroring, path-traversal safety, and the Premium Owner Wall / Guest BYO isolation.
 - **Live Multi-Provider Runs:**
   - `run-fa50ebbb91` (*Bay Harbor: The Cold Case Files*, 12 records): `succeeded`, `5/5` + `3/3` evaluator checks passed, `12/12` citations valid, `BH-06` rumor properly labeled unsupported.
   - `run-1c7e2520d2` (*Compare Solar Roofs vs Grid Battery Storage*): `succeeded`, `34` hash-linked events, `14/14` Ed25519 signatures verified.
